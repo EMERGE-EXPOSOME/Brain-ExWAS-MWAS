@@ -1,3 +1,10 @@
+# ---- Project paths ---------------------------------------------------------
+# Run from the repository root, or set BRAIN_EXPOSOMICS_ROOT to the directory
+# containing 1_Input_dataset, 2_Output_dataset, 3_Results, 4_WMAS, etc.
+project_root <- normalizePath(Sys.getenv("BRAIN_EXPOSOMICS_ROOT", unset = "."),
+                              winslash = "/", mustWork = TRUE)
+project_path <- function(path) file.path(project_root, path)
+
 
 
 ## ===== Ordinal logistic regression ===== ##
@@ -7,15 +14,17 @@ library(stringr)
 library(MASS)
 
 ## ---- Inputs ----
-met_path <- "C:/Working/ADRD/Exogeous/5_development/1_Input_dataset/1_Main/Cleaned_data_for_MWAS_c18.csv"  # wide V1..Vn, 'Sample_ID'
-demo_path <- "C:/Working/ADRD/Exogeous/5_development/1_Input_dataset/1_Main/Cleaned_data_demographics.csv" # has Sample_ID + covariates/outcomes
-map_path  <- "C:/Working/ADRD/Exogeous/5_development/1_Input_dataset/1_Main/Chemical_Feature_Mapping_c18.csv"
-out_rdata <- "C:/Working/ADRD/Exogeous/5_development/2_Output_dataset/1_Main/Main_c18_imputed.RData"
-#out_rds   <- "C:/Working/ADRD/Exogeous/5_development/2_Output_dataset/1_Main/Main_c18.rds"
-out_csv   <- "C:/Working/ADRD/Exogeous/5_development/3_Results/1_Main/Main_c18_imputed.csv"
+met_path <- project_path("1_Input_dataset/1_Main/Cleaned_data_for_MWAS_c18.csv")  # wide V1..Vn, 'Sample_ID'
+demo_path <- project_path("1_Input_dataset/1_Main/Cleaned_data_demographics.csv") # has Sample_ID + covariates/outcomes
+map_path  <- project_path("1_Input_dataset/1_Main/Chemical_Feature_Mapping_c18.csv")
+out_rdata <- project_path("2_Output_dataset/1_Main/Main_c18_imputed.RData")
+dir.create(dirname(out_rdata), recursive = TRUE, showWarnings = FALSE)
+#out_rds   <- project_path("2_Output_dataset/1_Main/Main_c18.rds")
+out_csv   <- project_path("3_Results/1_Main/Main_c18_imputed.csv")
 
+dir.create(dirname(out_csv), recursive = TRUE, showWarnings = FALSE)
 ## ===== Options =====
-do_impute <- TRUE   # TRUE = min/2 imputation on features; FALSE = skip
+do_impute <- FALSE   # TRUE = min/2 imputation on features; FALSE = skip
 
 ## ===== Load =====
 met  <- read.csv(met_path,  check.names = FALSE)
@@ -214,13 +223,15 @@ library(stringr)
 library(MASS)
 
 ## ---- Inputs ----
-met_path <- "C:/Working/ADRD/Exogeous/5_development/1_Input_dataset/1_Main/Cleaned_data_for_MWAS_hilic.csv"  # wide V1..Vn, 'Sample_ID'
-demo_path <- "C:/Working/ADRD/Exogeous/5_development/1_Input_dataset/1_Main/Cleaned_data_demographics.csv" # has Sample_ID + covariates/outcomes
-map_path  <- "C:/Working/ADRD/Exogeous/5_development/1_Input_dataset/1_Main/Chemical_Feature_Mapping_hilic.csv"
-out_rdata <- "C:/Working/ADRD/Exogeous/5_development/2_Output_dataset/1_Main/Main_hilic_imputed.RData"
-#out_rds   <- "C:/Working/ADRD/Exogeous/5_development/2_Output_dataset/1_Main/Main_hilic.rds"
-out_csv   <- "C:/Working/ADRD/Exogeous/5_development/3_Results/1_Main/Main_hilic_imputed.csv"
+met_path <- project_path("1_Input_dataset/1_Main/Cleaned_data_for_MWAS_hilic.csv")  # wide V1..Vn, 'Sample_ID'
+demo_path <- project_path("1_Input_dataset/1_Main/Cleaned_data_demographics.csv") # has Sample_ID + covariates/outcomes
+map_path  <- project_path("1_Input_dataset/1_Main/Chemical_Feature_Mapping_hilic.csv")
+out_rdata <- project_path("2_Output_dataset/1_Main/Main_hilic_imputed.RData")
+dir.create(dirname(out_rdata), recursive = TRUE, showWarnings = FALSE)
+#out_rds   <- project_path("2_Output_dataset/1_Main/Main_hilic.rds")
+out_csv   <- project_path("3_Results/1_Main/Main_hilic_imputed.csv")
 
+dir.create(dirname(out_csv), recursive = TRUE, showWarnings = FALSE)
 ## ===== Options =====
 do_impute <- TRUE   # TRUE = min/2 imputation on features; FALSE = skip
 

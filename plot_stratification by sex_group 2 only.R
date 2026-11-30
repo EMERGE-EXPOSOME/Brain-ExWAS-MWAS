@@ -1,10 +1,18 @@
+# ---- Project paths ---------------------------------------------------------
+# Run from the repository root, or set BRAIN_EXPOSOMICS_ROOT to the directory
+# containing 1_Input_dataset, 2_Output_dataset, 3_Results, 4_WMAS, etc.
+project_root <- normalizePath(Sys.getenv("BRAIN_EXPOSOMICS_ROOT", unset = "."),
+                              winslash = "/", mustWork = TRUE)
+project_path <- function(path) file.path(project_root, path)
+
 ## ===== Forest Plot for Sex-Stratified Results =====
+library(dplyr)
 library(ggplot2)
 
 ## ---- Setup for Forest Plot ----
 # You'll need the chemical group mapping file
-map_path_c18 <- "C:/Working/ADRD/Exogeous/5_development/1_Input_dataset/3_Strat_Sex/Chemical_Feature_Mapping_c18.csv"
-map_path_hilic <- "C:/Working/ADRD/Exogeous/5_development/1_Input_dataset/3_Strat_Sex/Chemical_Feature_Mapping_hilic.csv"
+map_path_c18 <- project_path("1_Input_dataset/3_Strat_Sex/Chemical_Feature_Mapping_c18.csv")
+map_path_hilic <- project_path("1_Input_dataset/3_Strat_Sex/Chemical_Feature_Mapping_hilic.csv")
 
 # Load both mapping files
 map_c18 <- read.csv(map_path_c18)
@@ -19,8 +27,8 @@ map_combined <- bind_rows(
   distinct()
 
 ## ---- Load results from both platforms ----
-results_c18 <- read.csv("C:/Working/ADRD/Exogeous/5_development/3_Results/3_Strat_Sex/Sex_c18_notimputed.csv")
-results_hilic <- read.csv("C:/Working/ADRD/Exogeous/5_development/3_Results/3_Strat_Sex/Sex_hilic_notimputed.csv")
+results_c18 <- read.csv(project_path("3_Results/3_Strat_Sex/Sex_c18_notimputed.csv"))
+results_hilic <- read.csv(project_path("3_Results/3_Strat_Sex/Sex_hilic_notimputed.csv"))
 
 # Combine results
 results_combined <- bind_rows(
@@ -107,7 +115,7 @@ plot_data_final <- plot_data_final %>%
   mutate(feature_id = factor(feature_id, levels = feature_order))
 
 ## ===== Create Forest Plot =====
-output_dir <- paste0("C:/Working/ADRD/Exogeous/5_development/3_Results/3_Strat_Sex/", outcome_to_plot)
+output_dir <- paste0(project_path("3_Results/3_Strat_Sex/"), outcome_to_plot)
 dir.create(output_dir, showWarnings = FALSE, recursive = TRUE)
 
 p1 <- ggplot(plot_data_final, aes(x = OR, y = feature_label, color = sex_stratum)) +
@@ -261,8 +269,8 @@ library(ggplot2)
 library(dplyr)
 
 ## ---- Setup for Forest Plot ----
-map_path_c18 <- "C:/Working/ADRD/Exogeous/5_development/1_Input_dataset/3_Strat_Sex/Chemical_Feature_Mapping_c18.csv"
-map_path_hilic <- "C:/Working/ADRD/Exogeous/5_development/1_Input_dataset/3_Strat_Sex/Chemical_Feature_Mapping_hilic.csv"
+map_path_c18 <- project_path("1_Input_dataset/3_Strat_Sex/Chemical_Feature_Mapping_c18.csv")
+map_path_hilic <- project_path("1_Input_dataset/3_Strat_Sex/Chemical_Feature_Mapping_hilic.csv")
 
 map_c18 <- read.csv(map_path_c18)
 map_hilic <- read.csv(map_path_hilic)
@@ -275,8 +283,8 @@ map_combined <- bind_rows(
   distinct()
 
 ## ---- Load results from both platforms ----
-results_c18 <- read.csv("C:/Working/ADRD/Exogeous/5_development/3_Results/3_Strat_Sex/Sex_c18_notimputed.csv")
-results_hilic <- read.csv("C:/Working/ADRD/Exogeous/5_development/3_Results/3_Strat_Sex/Sex_hilic_notimputed.csv")
+results_c18 <- read.csv(project_path("3_Results/3_Strat_Sex/Sex_c18_notimputed.csv"))
+results_hilic <- read.csv(project_path("3_Results/3_Strat_Sex/Sex_hilic_notimputed.csv"))
 
 results_combined <- bind_rows(
   results_c18 %>% mutate(platform = "c18"),
@@ -375,7 +383,7 @@ plot_data_final <- plot_data_final %>%
   mutate(feature_id = factor(feature_id, levels = feature_order))
 
 ## ===== Create Forest Plot =====
-output_dir <- paste0("C:/Working/ADRD/Exogeous/5_development/3_Results/3_Strat_Sex/", outcome_to_plot)
+output_dir <- paste0(project_path("3_Results/3_Strat_Sex/"), outcome_to_plot)
 dir.create(output_dir, showWarnings = FALSE, recursive = TRUE)
 
 p1 <- ggplot(plot_data_final, aes(x = OR, y = feature_id, color = sex_stratum)) +

@@ -1,3 +1,10 @@
+# ---- Project paths ---------------------------------------------------------
+# Run from the repository root, or set BRAIN_EXPOSOMICS_ROOT to the directory
+# containing 1_Input_dataset, 2_Output_dataset, 3_Results, 4_WMAS, etc.
+project_root <- normalizePath(Sys.getenv("BRAIN_EXPOSOMICS_ROOT", unset = "."),
+                              winslash = "/", mustWork = TRUE)
+project_path <- function(path) file.path(project_root, path)
+
 library(dplyr)
 library(ggplot2)
 library(metapone)
@@ -6,7 +13,7 @@ library(metapone)
 ####################################################################
 
 # Directory with metapone results
-metapone_dir <- "C:/Working/ADRD/Exogeous/5_development/4_WMAS/3_Pathway_Enrichment/Metapone_Results/"
+metapone_dir <- project_path("4_WMAS/3_Pathway_Enrichment/Metapone_Results/")
 
 # Get all pathway result files (not the SIGNIFICANT ones, get the full pathway files)
 pathway_files <- list.files(metapone_dir, pattern = "_metapone_.*_pathways\\.csv$", full.names = TRUE)

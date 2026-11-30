@@ -1,11 +1,18 @@
+# ---- Project paths ---------------------------------------------------------
+# Run from the repository root, or set BRAIN_EXPOSOMICS_ROOT to the directory
+# containing 1_Input_dataset, 2_Output_dataset, 3_Results, 4_WMAS, etc.
+project_root <- normalizePath(Sys.getenv("BRAIN_EXPOSOMICS_ROOT", unset = "."),
+                              winslash = "/", mustWork = TRUE)
+project_path <- function(path) file.path(project_root, path)
+
 
 library(dplyr)
 library(stringr)
 library(MASS)
 library(ggplot2)
 
-results_combined <- read.csv("C:/Working/ADRD/Exogeous/5_development/3_Results/4_Strat_APOE/APOE_c18_hilic_combined.csv")
-out_dir <- "C:/Working/ADRD/Exogeous/5_development/3_Results/4_Strat_APOE"
+results_combined <- read.csv(project_path("3_Results/4_Strat_APOE/APOE_c18_hilic_combined.csv"))
+out_dir <- project_path("3_Results/4_Strat_APOE")
 # Create group name mapping
 group_names <- c(
   "1" = "Group1: Dietary amino acids & peptides",
@@ -238,8 +245,8 @@ library(stringr)
 library(MASS)
 library(ggplot2)
 
-results_combined <- read.csv("C:/Working/ADRD/Exogeous/5_development/3_Results/4_Strat_APOE/APOE_c18_hilic_combined.csv")
-out_dir <- "C:/Working/ADRD/Exogeous/5_development/3_Results/4_Strat_APOE"
+results_combined <- read.csv(project_path("3_Results/4_Strat_APOE/APOE_c18_hilic_combined.csv"))
+out_dir <- project_path("3_Results/4_Strat_APOE")
 
 # Create group name mapping
 group_names <- c(

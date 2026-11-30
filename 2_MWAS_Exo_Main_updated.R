@@ -1,3 +1,10 @@
+# ---- Project paths ---------------------------------------------------------
+# Run from the repository root, or set BRAIN_EXPOSOMICS_ROOT to the directory
+# containing 1_Input_dataset, 2_Output_dataset, 3_Results, 4_WMAS, etc.
+project_root <- normalizePath(Sys.getenv("BRAIN_EXPOSOMICS_ROOT", unset = "."),
+                              winslash = "/", mustWork = TRUE)
+project_path <- function(path) file.path(project_root, path)
+
 library(dplyr)
 library(stringr)
 library(MASS)
@@ -14,13 +21,13 @@ all_exo_cols <- character(0)  # Collect ALL exogenous features from both platfor
 all_rep_cols <- character(0)  # Collect ALL duplicate features from both platforms
 
 for (column in columns) {
-  load(paste0("C:/Working/ADRD/Exogeous/5_development/4_WMAS/1_Input/Main_",column,"_notimputed.RData"))
+  load(paste0(project_path("4_WMAS/1_Input/Main_"),column,"_notimputed.RData"))
   data_list[[column]] <- data2
   
   # Load significant exposures (replaces the old results_list)
-  sig_exo_raw_list[[column]] <- read.csv(paste0("C:/Working/ADRD/Exogeous/5_development/4_WMAS/1_Input/Significant_Exo_",column,".csv"))
+  sig_exo_raw_list[[column]] <- read.csv(paste0(project_path("4_WMAS/1_Input/Significant_Exo_"),column,".csv"))
   
-  map_list[[column]] <- read.csv(paste0("C:/Working/ADRD/Exogeous/5_development/4_WMAS/1_Input/Chemical_Feature_Mapping_",column,".csv"))
+  map_list[[column]] <- read.csv(paste0(project_path("4_WMAS/1_Input/Chemical_Feature_Mapping_"),column,".csv"))
   
   # Identify exogenous features from this platform
   exo_ids  <- unique(na.omit(suppressWarnings(as.integer(map_list[[column]]$Final_Feature_ID))))
@@ -28,7 +35,7 @@ for (column in columns) {
   all_exo_cols <- unique(c(all_exo_cols, exo_cols))
   
   # Identify duplicate m/z features from this platform
-  dup_path <- paste0("C:/Working/ADRD/Exogeous/5_development/4_WMAS/1_Input/RepeatedFeature_mz_",column,".csv")
+  dup_path <- paste0(project_path("4_WMAS/1_Input/RepeatedFeature_mz_"),column,".csv")
   rep_ids  <- read.csv(dup_path, check.names = FALSE)$Feature_ID
   rep_ids  <- unique(na.omit(suppressWarnings(as.integer(rep_ids))))
   rep_cols <- paste0("V", rep_ids)
@@ -76,7 +83,7 @@ for (column in columns) {
   clean_data_list[[column]] <- clean_data
   
   # Save clean dataset
-  clean_path <- paste0("C:/Working/ADRD/Exogeous/5_development/4_WMAS/1_Input/Main_",column,"_clean.csv")
+  clean_path <- paste0(project_path("4_WMAS/1_Input/Main_"),column,"_clean.csv")
   write.csv(clean_data, clean_path, row.names = FALSE)
   message("Clean dataset saved to: ", clean_path)
 }
@@ -133,7 +140,7 @@ for (exp_platform in columns) {
   sig_exo_list[[exp_platform]] <- sig_exo
   
   # Save exposure mapping
-  exposure_path <- paste0("C:/Working/ADRD/Exogeous/5_development/4_WMAS/1_Input/Selected_Exposures_",exp_platform,".csv")
+  exposure_path <- paste0(project_path("4_WMAS/1_Input/Selected_Exposures_"),exp_platform,".csv")
   write.csv(sig_exo, exposure_path, row.names = FALSE)
   
   cat("Successfully matched to features in data:", nrow(sig_exo), "\n")
@@ -200,7 +207,7 @@ run_one_exposure <- function(exposure, outcomes, df_exposure, df_outcome, cov_nu
 
 ###=====Step 6: Run MWAS - Separate CSV for each exposure × outcome platform====###
 # Create output directory for individual chemical results
-output_dir <- "C:/Working/ADRD/Exogeous/5_development/4_WMAS/2_Output/Individual_Chemicals/"
+output_dir <- project_path("4_WMAS/2_Output/Individual_Chemicals/")
 if (!dir.exists(output_dir)) {
   dir.create(output_dir, recursive = TRUE)
 }
@@ -277,7 +284,7 @@ cat("\n\n========================================\n")
 cat("Matching m/z and retention time data...\n")
 cat("========================================\n")
 
-pathway_dir <- "C:/Working/ADRD/Exogeous/5_development/4_WMAS/3_Pathway_Enrichment/Individual_Chemicals/"
+pathway_dir <- project_path("4_WMAS/3_Pathway_Enrichment/Individual_Chemicals/")
 if (!dir.exists(pathway_dir)) {
   dir.create(pathway_dir, recursive = TRUE)
 }
@@ -309,7 +316,7 @@ for (mwas_file in mwas_files) {
   cat("  Outcome platform:", out_platform, "\n")
   
   # Load metabolomics data with m/z and retention time
-  metab_file <- paste0("C:/Working/ADRD/Exogeous/5_development/4_WMAS/1_Input/log2.transformed.metabolomics_", 
+  metab_file <- paste0(project_path("4_WMAS/1_Input/log2.transformed.metabolomics_"), 
                        out_platform, ".csv")
   
   if (!file.exists(metab_file)) {
@@ -357,7 +364,7 @@ cat("Running metapone pathway enrichment...\n")
 cat("========================================\n")
 
 # Load pathway annotations
-pa <- readRDS("C:/Working/ADRD/Exogeous/5_development/4_WMAS/1_Input/pa_human.rds")
+pa <- readRDS(project_path("4_WMAS/1_Input/pa_human.rds"))
 data("hmdbCompMZ")
 pa <- pa %>% filter(flag == 1) # level-1 list
 
@@ -373,7 +380,7 @@ merged_files <- list.files(pathway_dir, pattern = "_with_mz_rt\\.csv$", full.nam
 cat("Found", length(merged_files), "files to process\n")
 
 # Create directory for metapone results
-metapone_dir <- "C:/Working/ADRD/Exogeous/5_development/4_WMAS/3_Pathway_Enrichment/Metapone_Results/"
+metapone_dir <- project_path("4_WMAS/3_Pathway_Enrichment/Metapone_Results/")
 if (!dir.exists(metapone_dir)) {
   dir.create(metapone_dir, recursive = TRUE)
 }
@@ -559,7 +566,7 @@ cat("Running metapone pathway enrichment...\n")
 cat("========================================\n")
 
 # Load pathway annotations
-pa <- readRDS("C:/Working/ADRD/Exogeous/5_development/4_WMAS/1_Input/pa_human.rds")
+pa <- readRDS(project_path("4_WMAS/1_Input/pa_human.rds"))
 data("hmdbCompMZ")
 pa <- pa %>% filter(flag == 1) # level-1 list
 
@@ -575,7 +582,7 @@ merged_files <- list.files(pathway_dir, pattern = "_with_mz_rt\\.csv$", full.nam
 cat("Found", length(merged_files), "files to process\n")
 
 # Create directory for metapone results
-metapone_dir <- "C:/Working/ADRD/Exogeous/5_development/4_WMAS/3_Pathway_Enrichment/Metapone_Results/"
+metapone_dir <- project_path("4_WMAS/3_Pathway_Enrichment/Metapone_Results/")
 if (!dir.exists(metapone_dir)) {
   dir.create(metapone_dir, recursive = TRUE)
 }
@@ -765,7 +772,7 @@ cat("========================================\n")
 library(tidyverse)
 
 # Set directory where metapone RDS files are stored
-metapone_dir <- "C:/Working/ADRD/Exogeous/5_development/4_WMAS/3_Pathway_Enrichment/Metapone_Results/"
+metapone_dir <- project_path("4_WMAS/3_Pathway_Enrichment/Metapone_Results/")
 
 # Get all RDS files
 rds_files <- list.files(metapone_dir, pattern = "_metapone_.*\\.rds$", full.names = TRUE)

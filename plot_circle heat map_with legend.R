@@ -1,3 +1,10 @@
+# ---- Project paths ---------------------------------------------------------
+# Run from the repository root, or set BRAIN_EXPOSOMICS_ROOT to the directory
+# containing 1_Input_dataset, 2_Output_dataset, 3_Results, 4_WMAS, etc.
+project_root <- normalizePath(Sys.getenv("BRAIN_EXPOSOMICS_ROOT", unset = "."),
+                              winslash = "/", mustWork = TRUE)
+project_path <- function(path) file.path(project_root, path)
+
 library(circlize)
 library(ComplexHeatmap)
 library(dplyr)
@@ -5,7 +12,7 @@ library(readr)
 library(grid)
 
 # --- Load data ---
-df <- read_csv("C:/Working/ADRD/Exogeous/5_development/EIC_Annotation/MWAS EIC/Dataset for Circle Heatmap.csv")
+df <- read_csv(project_path("EIC_Annotation/MWAS EIC/Dataset for Circle Heatmap.csv"))
 
 # --- Sort and index ---
 df <- df %>%
@@ -48,7 +55,7 @@ track5_h <- mm_h(5)    # exposure band
 # PNG
 # ─────────────────────────────────────────────────────────
 png(
-  filename = "C:/Working/ADRD/Exogeous/5_development/EIC_Annotation/MWAS EIC/circular_heatmap_FLAME2.png",
+  filename = project_path("EIC_Annotation/MWAS EIC/circular_heatmap_FLAME2.png"),
   width    = 4000,
   height   = 4000,
   res      = 300

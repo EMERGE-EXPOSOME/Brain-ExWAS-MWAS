@@ -1,3 +1,10 @@
+# ---- Project paths ---------------------------------------------------------
+# Run from the repository root, or set BRAIN_EXPOSOMICS_ROOT to the directory
+# containing 1_Input_dataset, 2_Output_dataset, 3_Results, 4_WMAS, etc.
+project_root <- normalizePath(Sys.getenv("BRAIN_EXPOSOMICS_ROOT", unset = "."),
+                              winslash = "/", mustWork = TRUE)
+project_path <- function(path) file.path(project_root, path)
+
 ## ===== APOE Stratification Analysis ===== ##
 ## ===== Ordinal logistic regression - APOE Stratified ===== ##
 
@@ -7,15 +14,17 @@ library(MASS)
 library(ggplot2)
 
 ## ---- Inputs ----
-met_path <- "C:/Working/ADRD/Exogeous/5_development/1_Input_dataset/4_Strat_APOE/Cleaned_data_for_MWAS_c18.csv"  # wide V1..Vn, 'Sample_ID'
-demo_path <- "C:/Working/ADRD/Exogeous/5_development/1_Input_dataset/4_Strat_APOE/Cleaned_data_demographics.csv" # has Sample_ID + covariates/outcomes
-map_path  <- "C:/Working/ADRD/Exogeous/5_development/1_Input_dataset/4_Strat_APOE/Chemical_Feature_Mapping_c18.csv"
-out_rdata <- "C:/Working/ADRD/Exogeous/5_development/2_Output_dataset/4_Strat_APOE/APOE_c18_notimputed.RData"
-out_csv   <- "C:/Working/ADRD/Exogeous/5_development/3_Results/4_Strat_APOE/APOE_c18_notimputed.csv"
+met_path <- project_path("1_Input_dataset/4_Strat_APOE/Cleaned_data_for_MWAS_c18.csv")  # wide V1..Vn, 'Sample_ID'
+demo_path <- project_path("1_Input_dataset/4_Strat_APOE/Cleaned_data_demographics.csv") # has Sample_ID + covariates/outcomes
+map_path  <- project_path("1_Input_dataset/4_Strat_APOE/Chemical_Feature_Mapping_c18.csv")
+out_rdata <- project_path("2_Output_dataset/4_Strat_APOE/APOE_c18_notimputed.RData")
+dir.create(dirname(out_rdata), recursive = TRUE, showWarnings = FALSE)
+out_csv   <- project_path("3_Results/4_Strat_APOE/APOE_c18_notimputed.csv")
 
+dir.create(dirname(out_csv), recursive = TRUE, showWarnings = FALSE)
 ## ===== Options =====
 do_impute <- FALSE   # TRUE = min/2 imputation on features; FALSE = skip
-missingness_threshold <- 100  # Remove features with >40% missing
+missingness_threshold <- 40  # Remove features with >40% missing
 
 ## ===== Load =====
 met  <- read.csv(met_path,  check.names = FALSE)
@@ -619,12 +628,14 @@ message("\n========== APOE-stratified analysis complete! ==========")
 
 ##hilic##
 ## ---- Inputs ----
-met_path <- "C:/Working/ADRD/Exogeous/5_development/1_Input_dataset/4_Strat_APOE/Cleaned_data_for_MWAS_hilic.csv"  # wide V1..Vn, 'Sample_ID'
-demo_path <- "C:/Working/ADRD/Exogeous/5_development/1_Input_dataset/4_Strat_APOE/Cleaned_data_demographics.csv" # has Sample_ID + covariates/outcomes
-map_path  <- "C:/Working/ADRD/Exogeous/5_development/1_Input_dataset/4_Strat_APOE/Chemical_Feature_Mapping_hilic.csv"
-out_rdata <- "C:/Working/ADRD/Exogeous/5_development/2_Output_dataset/4_Strat_APOE/APOE_hilic_notimputed.RData"
-out_csv   <- "C:/Working/ADRD/Exogeous/5_development/3_Results/4_Strat_APOE/APOE_hilic_notimputed.csv"
+met_path <- project_path("1_Input_dataset/4_Strat_APOE/Cleaned_data_for_MWAS_hilic.csv")  # wide V1..Vn, 'Sample_ID'
+demo_path <- project_path("1_Input_dataset/4_Strat_APOE/Cleaned_data_demographics.csv") # has Sample_ID + covariates/outcomes
+map_path  <- project_path("1_Input_dataset/4_Strat_APOE/Chemical_Feature_Mapping_hilic.csv")
+out_rdata <- project_path("2_Output_dataset/4_Strat_APOE/APOE_hilic_notimputed.RData")
+dir.create(dirname(out_rdata), recursive = TRUE, showWarnings = FALSE)
+out_csv   <- project_path("3_Results/4_Strat_APOE/APOE_hilic_notimputed.csv")
 
+dir.create(dirname(out_csv), recursive = TRUE, showWarnings = FALSE)
 ## ===== Options =====
 do_impute <- FALSE   # TRUE = min/2 imputation on features; FALSE = skip
 missingness_threshold <- 40  # Remove features with >40% missing
@@ -1243,7 +1254,7 @@ run_apoe_analysis <- function(met_path, map_path, platform_name) {
   
   message("\n========== Processing ", platform_name, " ==========")
   
-  demo_path <- "C:/Working/ADRD/Exogeous/5_development/1_Input_dataset/4_Strat_APOE/Cleaned_data_demographics.csv"
+  demo_path <- project_path("1_Input_dataset/4_Strat_APOE/Cleaned_data_demographics.csv")
   
   ## ===== Options =====
   do_impute <- FALSE
@@ -1486,15 +1497,15 @@ run_apoe_analysis <- function(met_path, map_path, platform_name) {
 
 # c18
 results_c18 <- run_apoe_analysis(
-  met_path = "C:/Working/ADRD/Exogeous/5_development/1_Input_dataset/3_Strat_Sex/Cleaned_data_for_MWAS_c18.csv",
-  map_path = "C:/Working/ADRD/Exogeous/5_development/1_Input_dataset/3_Strat_Sex/Chemical_Feature_Mapping_c18.csv",
+  met_path = project_path("1_Input_dataset/3_Strat_Sex/Cleaned_data_for_MWAS_c18.csv"),
+  map_path = project_path("1_Input_dataset/3_Strat_Sex/Chemical_Feature_Mapping_c18.csv"),
   platform_name = "c18"
 )
 
 # hilic
 results_hilic <- run_apoe_analysis(
-  met_path = "C:/Working/ADRD/Exogeous/5_development/1_Input_dataset/3_Strat_Sex/Cleaned_data_for_MWAS_hilic.csv",
-  map_path = "C:/Working/ADRD/Exogeous/5_development/1_Input_dataset/3_Strat_Sex/Chemical_Feature_Mapping_hilic.csv",
+  met_path = project_path("1_Input_dataset/3_Strat_Sex/Cleaned_data_for_MWAS_hilic.csv"),
+  map_path = project_path("1_Input_dataset/3_Strat_Sex/Chemical_Feature_Mapping_hilic.csv"),
   platform_name = "hilic"
 )
 
@@ -1512,7 +1523,7 @@ message("  c18: ", sum(results_combined$platform == "c18"))
 message("  hilic: ", sum(results_combined$platform == "hilic"))
 
 ## ===== Save combined results ===== ##
-out_dir <- "C:/Working/ADRD/Exogeous/5_development/3_Results/4_Strat_APOE"
+out_dir <- project_path("3_Results/4_Strat_APOE")
 dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
 
 out_csv_combined <- file.path(out_dir, "APOE_c18_hilic_combined.csv")
